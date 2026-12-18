@@ -1,6 +1,8 @@
 # Predictive AI Reliability Engineering — Visual Blueprint
 
-A responsive, single-file website presenting the research proposal and proposed product architecture, including architecture flow, model integration, workflow bundles, mathematical research, remediation, an interactive illustrative dashboard, developer UX, milestones, and team responsibilities.
+A responsive static website introducing the AI Reliability Framework research proposal. The page explains the approach, offers an interactive illustrative report, summarizes the research and roadmap, and keeps architecture, integrations, configuration examples, CLI and MCP details in expandable sections.
+
+Files: `index.html` (content), `styles.css` (responsive design), and `script.js` (demo reports and navigation). No build step or external dependencies.
 
 ## View locally
 
