@@ -22,6 +22,10 @@ This is a product and research **blueprint**, not an implemented predictive engi
 
 Original research scope: two SLMs, healthcare referral scenarios, Markov-chain reliability modeling, blind-spot mass, first-failing-step analysis, labeled evaluation, and corrective action replay.
 
-Expansion proposals: model adapters, PyPI packaging, YAML bundle structure, LLM-powered Copilot and generation, workflow registry, CI/CD and enterprise adoption.
+Expansion proposals: model adapters, PyPI packaging, YAML bundle structure, LLM-powered Copilot and generation, workflow registry, CI/CD, optional MCP server and enterprise adoption.
 
 Source: user-provided `AI Reliability Research.pdf` and subsequent planning discussion.
+
+## Proposed MCP interface
+
+The blueprint now includes a Phase 3 MCP server, eleven proposed tools, local stdio configuration, optional future remote transport, and security boundaries. MCP is a design proposal, not a working server in this static website.
