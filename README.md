@@ -16,9 +16,9 @@ Then visit http://localhost:8000.
 
 ## Host
 
-Live website: [Predictive AI Reliability Engineering](https://ai-reliability-framework.github.io/ai-rf-website/).
+Live website: [Predictive AI Reliability Engineering](https://scientificsuperintelligencelabs.github.io/ai-rf-website/).
 
-The repository is now maintained by the [AI-Reliability-Framework organization](https://github.com/AI-Reliability-Framework/ai-rf-website). Use the organization website URL above when sharing the site.
+The repository is now maintained by the [ScientificSuperIntelligenceLabs organization](https://github.com/ScientificSuperIntelligenceLabs/ai-rf-website). Use the organization website URL above when sharing the site.
 
 The site is static. On GitHub Pages, publish from the repository root of the default branch. It also works with Render Static Sites (publish path `.` and build command `echo ready`).
 
