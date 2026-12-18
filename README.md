@@ -1,0 +1,27 @@
+# Predictive AI Reliability Engineering — Visual Blueprint
+
+A responsive, single-file website presenting the research proposal and proposed product architecture, including architecture flow, model integration, workflow bundles, mathematical research, remediation, an interactive illustrative dashboard, developer UX, milestones, and team responsibilities.
+
+## View locally
+
+Open `index.html` in your browser, or run:
+
+```bash
+python -m http.server 8000
+```
+
+Then visit http://localhost:8000.
+
+## Host
+
+The site is static. On GitHub Pages, publish from the repository root of the default branch. It also works with Render Static Sites (publish path `.` and build command `echo ready`).
+
+## Research status
+
+This is a product and research **blueprint**, not an implemented predictive engine. All numerical dashboard metrics are **fictional illustrations**.
+
+Original research scope: two SLMs, healthcare referral scenarios, Markov-chain reliability modeling, blind-spot mass, first-failing-step analysis, labeled evaluation, and corrective action replay.
+
+Expansion proposals: model adapters, PyPI packaging, YAML bundle structure, LLM-powered Copilot and generation, workflow registry, CI/CD and enterprise adoption.
+
+Source: user-provided `AI Reliability Research.pdf` and subsequent planning discussion.
