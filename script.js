@@ -72,9 +72,13 @@ document.addEventListener('keydown', event => {
 
 // Preserve links to the technical sections from the previous website.
 function revealLinkedSection() {
-  const target = document.getElementById(location.hash.slice(1));
+  const sectionId = location.hash.slice(1);
+  const target = document.getElementById(sectionId === 'architecture' ? 'basic-architecture' : sectionId);
   const details = target?.querySelector('details');
-  if (target?.classList.contains('technical-item') && details) details.open = true;
+  if (target?.classList.contains('technical-item') && details) {
+    details.open = true;
+    if (sectionId === 'architecture') target.scrollIntoView({ behavior: 'instant' });
+  }
 }
 window.addEventListener('hashchange', revealLinkedSection);
 revealLinkedSection();
