@@ -269,3 +269,9 @@ footer>a:last-child { font-size: 11px; white-space: nowrap; }
   .closing .button { width: 100%; gap: 12px; }
 }
 @media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; } }
+
+/* V2 configuration examples and the six-phase research roadmap. */
+.configuration-details { margin-block: 22px; }
+.configuration-details > summary { font-size: 14px; font-weight: 550; color: var(--green); }
+.phase-timing { display: block; margin-block: -4px 13px; font-size: 10px; color: var(--green); }
+@media(min-width:761px) { .roadmap-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 28px 18px; } }

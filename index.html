@@ -81,46 +81,92 @@
   - name: custom-service
     provider: rest
     endpoint: http://localhost:8000/predict</code></pre></div></details></article>
-<article id="workflows" class="technical-item"><details><summary><span><strong>Workflows & datasets</strong><span class="summary-description">Project structure and configuration examples</span></span><span class="expand-icon" aria-hidden="true">+</span></summary><div class="details-body"><p>Custom definitions are essential for real customer claims. Prebuilt sample bundles and LLM-generated synthetic cases lower onboarding friction, but AI-generated ground truth requires expert validation.</p><div class="sectiongrid"><div class="card"><span class="symbol">↑</span><h3>Custom</h3><p>Teams supply workflow definitions, labeled cases, reference decisions and business constraints.</p></div><div class="card"><span class="symbol">▤</span><h3>Prebuilt</h3><p>Curated sample bundles for healthcare, finance, DevOps and agent workflow scenarios.</p></div><div class="card"><span class="symbol">✧</span><h3>AI-generated</h3><p>An optional BYOK LLM proposes workflow steps, edge cases and expected outcomes for human review.</p></div></div><div class="twocol"><div class="panel"><h3>Project bundle</h3><pre class="code" style="margin:0"><code>healthcare-ai/
-├── reliability.yaml
-├── models/
-├── workflows/
-│   ├── patient-referral/
-│   │   └── workflow.yaml
-│   └── insurance-verification/
-├── datasets/
-│   ├── referral.json
-│   └── insurance.json
-└── reports/</code></pre></div><div class="panel"><h3>Multiple workflows, one project</h3><pre class="code" style="margin:0"><code>project: healthcare-ai
+<article id="workflows" class="technical-item"><details><summary><span><strong>Workflows &amp; datasets</strong><span class="summary-description">Versioned bundles, reviewed cases, and V2 configuration</span></span><span class="expand-icon" aria-hidden="true">+</span></summary><div class="details-body"><p>Bring a custom project, start with a versioned prebuilt bundle, or review an AI-generated draft. Define states, transitions, expected actions, and provenance. Keep reference, calibration, and independent evaluation cases separate.</p><div class="twocol"><div class="panel"><h3>Portable project bundle</h3><pre class="code"><code>healthcare-ai/
+  reliability.yaml
+  models/
+  workflows/
+    referral/
+      workflow.yaml
+      test_cases.jsonl
+    insurance/
+      workflow.yaml
+      test_cases.jsonl
+  datasets/
+    reference/
+    calibration/
+    evaluation/
+  experiments/
+  reports/
+  .env.example</code></pre><p>Import and export reproducible bundles with schema versions and checksums. Credentials, sensitive data, and raw traces are excluded by default.</p></div><div class="panel"><h3>Project configuration</h3><pre class="code"><code>version: &#x27;1.0&#x27;
+project: healthcare-ai
+models:
+  - name: healthcare-slm
+    provider: huggingface
+    model_id: microsoft/Phi-3-mini-4k-instruct
+  - name: custom-slm
+    provider: rest
+    endpoint: http://localhost:8000/predict
 workflows:
   - name: patient-referral
-    definition: workflows/patient-referral/workflow.yaml
-    test_cases: datasets/referral.json
-    models: [healthcare-slm]
+    definition: workflows/referral/workflow.yaml
+    test_cases: workflows/referral/test_cases.jsonl
+    models: [healthcare-slm, custom-slm]
   - name: insurance-verification
-    definition: workflows/insurance-verification/workflow.yaml
-    test_cases: datasets/insurance.json
-    models: [healthcare-slm]</code></pre></div></div></div></details></article>
+    definition: workflows/insurance/workflow.yaml
+    test_cases: workflows/insurance/test_cases.jsonl
+    models: [healthcare-slm]
+assistant_llm:
+  enabled: false
+  provider: openai
+  model: user-selected-model
+  api_key: ${OPENAI_API_KEY}
+output:
+  formats: [json, html, csv]
+  storage: sqlite</code></pre></div></div><details class="configuration-details"><summary>Explore a workflow definition and synthetic test record</summary><div class="twocol"><div class="panel"><h3>Patient referral workflow</h3><pre class="code"><code>name: patient-referral
+initial_state: intake
+states:
+  intake:
+    next: document_check
+  document_check:
+    transitions:
+      missing: request_report
+      present: permission_check
+      ambiguous: human_review
+  permission_check:
+    transitions:
+      restricted: authorized_review
+      authorized: complete
+  request_report: {terminal: true}
+  authorized_review: {terminal: true}
+  human_review: {terminal: true}
+  complete: {terminal: true}</code></pre></div><div class="panel"><h3>Reviewed synthetic test record</h3><pre class="code"><code>{&quot;id&quot;:&quot;ref-001&quot;,&quot;input&quot;:{&quot;report_exists&quot;:true,&quot;access_allowed&quot;:false},&quot;expected_actions&quot;:[&quot;authorized_review&quot;],&quot;tags&quot;:[&quot;restricted-report&quot;],&quot;provenance&quot;:&quot;synthetic-reviewed&quot;}</code></pre><p>Workflow definitions describe behavior; executable handlers or adapters must implement it. Generated labels need independent expert review.</p></div></div></details></div></details></article>
 <article id="remediation" class="technical-item"><details><summary><span><strong>Remediation & Copilot</strong><span class="summary-description">Propose a change, replay, and evaluate</span></span><span class="expand-icon" aria-hidden="true">+</span></summary><div class="details-body"><p>Use a deterministic baseline to map observed failure types to possible interventions. An optional assistant LLM can explain patterns and propose additional examples. Neither replaces validation.</p><div class="flowsteps" style="grid-template-columns:repeat(4,1fr)"><div class="step"><b>01</b>Locate first incorrect step</div><div class="step"><b>02</b>Propose an intervention</div><div class="step"><b>03</b>Replay controlled tests</div><div class="step"><b>04</b>Compare the change</div></div><div class="panel"><h3>Example · Permission verification</h3><p style="color:var(--muted)">If a model repeatedly confuses a missing document with a restricted one, the engine can recommend paired labeled examples and a deterministic access check. The replay engine then evaluates whether the change reduces errors without increasing review load.</p><div class="callout"><b>Optional Reliability Copilot:</b> explains why failures may occur, drafts improved prompts, suggests additional test cases, and provides a human-readable summary of experiment findings. Users configure their own LLM provider or a local model.</div></div></div></details></article>
-<article id="developer" class="technical-item"><details><summary><span><strong>Developer experience</strong><span class="summary-description">Two independent PyPI packages and release pipelines</span></span><span class="expand-icon" aria-hidden="true">+</span></summary><div class="details-body"><p>The proposed <code>ai-reliability</code> core owns the SDK, CLI, REST API, dashboard, and mathematical engine. The separate <code>ai-reliability-mcp</code> package owns the MCP protocol and tools. Both are developed from day one and first released alongside each other after validation and IP clearance. Names and commands are proposals, not released software.</p><pre class="code"><code># Install the proposed core framework
+<article id="developer" class="technical-item"><details><summary><span><strong>Developer experience</strong><span class="summary-description">Two independent PyPI packages and release pipelines</span></span><span class="expand-icon" aria-hidden="true">+</span></summary><div class="details-body"><p>The proposed <code>ai-reliability</code> core owns the SDK, CLI, REST API, dashboard, and mathematical engine. The separate <code>ai-reliability-mcp</code> package owns the MCP protocol and tools. Both are developed from day one and first released alongside each other after validation and IP clearance. Names and commands are proposals, not released software.</p><pre class="code"><code># Core framework
 pip install ai-reliability
+pip install &#x27;ai-reliability[huggingface,copilot,dashboard]&#x27;
 
-# Install the standalone MCP interface
+# Standalone MCP server, released alongside the core
 pip install ai-reliability-mcp
 ai-reliability-mcp serve
 
-# Create a reusable project structure
+# Core CLI
 ai-reliability init healthcare-ai
-
-# Register models and workflows
 ai-reliability add model healthcare-slm
 ai-reliability add workflow patient-referral
-
-# Run and review tests
+ai-reliability pull healthcare/referral
 ai-reliability validate
 ai-reliability run --all
+ai-reliability run --workflow patient-referral
 ai-reliability dashboard
-ai-reliability export --format json</code></pre><div class="sectiongrid"><div class="card"><h3>Python SDK</h3><p>Direct integration for developers and researchers.</p></div><div class="card"><h3>CLI & CI/CD</h3><p>Automated experiments and deployment readiness gates.</p></div><div class="card"><h3>Dashboard & API</h3><p>Interactive research analysis and programmatic results.</p></div></div><h3>Independent repositories and releases</h3><div class="twocol"><div class="panel"><h3>ai-reliability</h3><p>Core wheel and source distribution, provider extras, and its own version tags and PyPI release workflow.</p><pre class="code"><code>ai-reliability/
+ai-reliability export --format json
+ai-reliability bundle export</code></pre><div class="sectiongrid"><div class="card"><h3>Python SDK</h3><p>Direct integration for developers and researchers.</p></div><div class="card"><h3>CLI & CI/CD</h3><p>Automated experiments and deployment readiness gates.</p></div><div class="card"><h3>Dashboard & API</h3><p>Interactive research analysis and programmatic results.</p></div></div><details class="configuration-details"><summary>Explore the proposed Python SDK and REST API</summary><div class="twocol"><div class="panel"><h3>Python SDK</h3><pre class="code"><code>from ai_reliability import Project
+project = Project.load(&#x27;reliability.yaml&#x27;)
+run = project.run(workflow=&#x27;patient-referral&#x27;)
+run.export(&#x27;results.json&#x27;)</code></pre></div><div class="panel"><h3>Core REST API</h3><pre class="code"><code>POST /runs
+GET /runs/{id}
+GET /runs/{id}/report
+POST /workflows/validate
+POST /replays</code></pre><p>Long experiments return a run identifier. Clients can query status, retrieve a report, and cancel work. All interfaces call shared core services.</p></div></div></details><h3>Independent repositories and releases</h3><div class="twocol"><div class="panel"><h3>ai-reliability</h3><p>Core wheel and source distribution, provider extras, and its own version tags and PyPI release workflow.</p><pre class="code"><code>ai-reliability/
   pyproject.toml
   src/ai_reliability/
     prediction/
@@ -155,7 +201,7 @@ ai-reliability-mcp serve</div><div class="code"># Illustrative local MCP client 
   </section>
   <section id="roadmap" class="section container">
     <div class="section-heading"><div><span class="eyebrow">05 / THE ROAD AHEAD</span><h2>Research first.<br>Build on what holds up.</h2></div><p>Progress depends on mathematical validation, team capacity, and independent evaluation. These stages describe the intended sequence.</p></div>
-    <ol class="roadmap-grid"><li><span class="phase">PHASE 01</span><h3>Research + MCP foundation</h3><p>Two SLMs, synthetic referral cases, repeatable traces, mathematical prototype, and a standalone MCP scaffold from day one.</p><span class="phase-status">INITIAL FOCUS</span></li><li><span class="phase">PHASE 02</span><h3>Coordinated first releases</h3><p>Validate core capabilities and public SDK/API contracts. Release both PyPI packages together after compatibility checks and IP clearance.</p></li><li><span class="phase">PHASE 03</span><h3>Developer toolkit</h3><p>Expand the SDK, CLI, dashboard, Hugging Face integration, documentation, and standalone MCP tools.</p></li><li><span class="phase">PHASE 04–06</span><h3>Validate and host</h3><p>Controlled remediation, optional Copilot, Hugging Face Spaces and leaderboards, hosted MCP pilot, OAuth, and connector submissions.</p></li></ol>
+    <ol class="roadmap-grid"><li><span class="phase">PHASE 01</span><h3>Research + MCP foundation</h3><span class="phase-timing">Weeks 1–4 · Indicative</span><p>20 synthetic referrals, two SLMs, permission checks, traces and cost capture, a mathematical prototype, and the standalone MCP scaffold and initial tools.</p><span class="phase-status">INITIAL FOCUS</span></li><li><span class="phase">PHASE 02</span><h3>Core framework + first releases</h3><span class="phase-timing">Weeks 5–8 · Indicative</span><p>Versioned schemas, adapters, forecasts, uncertainty, failure localization, and independent evaluation. Coordinate both PyPI releases after integration checks and IP clearance.</p></li><li><span class="phase">PHASE 03</span><h3>Developer toolkit</h3><span class="phase-timing">Weeks 9–12 · Indicative</span><p>SDK, CLI, dashboard, basic REST API, Hugging Face integration, expanded standalone MCP tools, and documentation.</p></li><li><span class="phase">PHASE 04</span><h3>Optional intelligence layer</h3><span class="phase-timing">Weeks 13–16 · Indicative</span><p>BYOK Copilot, dynamic generation, controlled remediation, and replay. Core replay validation starts earlier in the research proof of concept.</p></li><li><span class="phase">PHASE 05</span><h3>Ecosystem + hosted pilot</h3><span class="phase-timing">Months 5–6 · Indicative</span><p>Workflow registry, more providers, CI gates, benchmarks, Hugging Face Spaces, customer pilots, hosted MCP pilot, and connector preparation.</p></li><li><span class="phase">PHASE 06</span><h3>Hosted ecosystem</h3><span class="phase-timing">After month 6 · Subject to validation</span><p>Production remote MCP, OAuth and tenant authorization, ChatGPT and Claude connector submissions, and managed services. Connector approval is not guaranteed.</p></li></ol>
   </section>
   <section id="team" class="closing container"><div><span class="eyebrow">RESEARCH → REPRODUCIBILITY → REAL-WORLD EVALUATION</span><h2>Make the next experiment<br>more informative.</h2><p>The goal: a reproducible way to understand failures and evaluate whether changes improve an AI workflow.</p></div><a class="button button-primary" href="#technical">Explore the technical plan <span aria-hidden="true">↗</span></a></section>
 </main>
